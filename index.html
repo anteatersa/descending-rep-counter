@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Compact Rep Counter</title>
+    <title>Rep Counter</title>
     <style>
         :root {
             --bg-color-light: #f4f4f9;
@@ -13,13 +13,12 @@
             --border-color-light: #dee2e6;
             --bg-secondary-light: #ffffff;
 
-            /* NEW: Updated Dark Theme */
-            --bg-color-dark: #181818; /* Very dark gray, almost black */
-            --text-color-dark: #e0e0e0; /* Off-white for better readability */
-            --primary-color-dark: #bb86fc; /* A nice purple for accents */
-            --secondary-color-dark: #03dac6; /* A teal/cyan for the action button */
-            --border-color-dark: #2c2c2c; /* Subtle border color */
-            --bg-secondary-dark: #212121; /* Slightly lighter gray for the app panel */
+            --bg-color-dark: #181818;
+            --text-color-dark: #e0e0e0;
+            --primary-color-dark: #bb86fc;
+            --secondary-color-dark: #03dac6;
+            --border-color-dark: #2c2c2c;
+            --bg-secondary-dark: #212121;
 
             --bg-color: var(--bg-color-light);
             --bg-secondary-color: var(--bg-secondary-light);
@@ -38,7 +37,18 @@
             --border-color: var(--border-color-dark);
         }
 
-        html {
+        /* Background Flash Animation */
+        @keyframes background-flash {
+            0%, 100% { background-color: var(--bg-color); }
+            16%, 50%, 83% { background-color: var(--secondary-color); }
+            33%, 66% { background-color: var(--bg-color); }
+        }
+
+        .flash-animation {
+            animation: background-flash 1.5s 1;
+        }
+
+        html, body {
             height: 100%;
         }
 
@@ -47,7 +57,6 @@
             display: flex;
             justify-content: center;
             align-items: center;
-            height: 100%;
             margin: 0;
             background-color: var(--bg-color);
             color: var(--text-color);
@@ -240,19 +249,15 @@
             let restTime = 0;
             let countdownInterval = null;
             let isWorkoutActive = false;
+            let isTimerRunning = false;
 
             const calculateTotalReps = (n) => n > 0 ? n * (n + 1) / 2 : 0;
 
             function updateStatsPanel(isLive, startReps) {
-                if (isLive) {
-                    const remainingRepsSum = calculateTotalReps(currentReps - 1);
-                    totalRepsLeftEl.textContent = remainingRepsSum;
-                    totalRepsDoneEl.textContent = totalRepsSum - remainingRepsSum;
-                } else {
-                    const total = calculateTotalReps(startReps);
-                    totalRepsLeftEl.textContent = total;
-                    totalRepsDoneEl.textContent = 0;
-                }
+                const total = isLive ? totalRepsSum : calculateTotalReps(startReps);
+                const remaining = isLive ? calculateTotalReps(currentReps - 1) : total;
+                totalRepsLeftEl.textContent = remaining;
+                totalRepsDoneEl.textContent = total - remaining;
             }
 
             function startWorkout() {
@@ -271,7 +276,7 @@
                 totalRepsSum = calculateTotalReps(startReps);
                 
                 updateDisplay();
-                updateStatsPanel(true);
+                updateStatsPanel(true, startReps);
                 resetToRepState();
             }
             
@@ -280,21 +285,22 @@
                     startWorkout();
                     return;
                 }
+                
+                if (isTimerRunning) return;
 
-                if (currentReps >= 1) {
-                    if (currentReps > 1) {
-                        currentReps--;
-                        updateStatsPanel(true);
-                        if (restTime > 0) startTimer();
-                        else proceedToNextRep();
-                    } else {
-                        currentReps--;
-                        finishWorkout();
-                    }
+                if (currentReps > 1) {
+                    currentReps--;
+                    updateStatsPanel(true, parseInt(repsInput.value, 10));
+                    if (restTime > 0) startTimer();
+                    else proceedToNextRep();
+                } else {
+                    currentReps--;
+                    finishWorkout();
                 }
             }
 
             function startTimer() {
+                isTimerRunning = true;
                 let timeLeft = restTime;
                 setTimerState(timeLeft);
 
@@ -310,17 +316,25 @@
             function proceedToNextRep() {
                 clearInterval(countdownInterval);
                 countdownInterval = null;
+                isTimerRunning = false;
+                
+                const body = document.body;
+                body.classList.add('flash-animation');
+                body.addEventListener('animationend', () => {
+                    body.classList.remove('flash-animation');
+                }, { once: true });
+
                 updateDisplay();
                 resetToRepState();
             }
 
             function skipRest() {
-                if (!countdownInterval) return;
+                if (!isTimerRunning) return;
                 proceedToNextRep();
             }
 
             function finishWorkout() {
-                updateStatsPanel(true);
+                updateStatsPanel(true, parseInt(repsInput.value, 10));
                 updateDisplay();
                 messageArea.innerHTML = "<span>Workout Complete! 🎉</span>";
                 nextRepBtn.textContent = "Start New";
@@ -363,8 +377,12 @@
                 updateStatsPanel(false, initialReps);
             }
 
+            // --- THEME LOGIC (FIXED) ---
             function toggleTheme() {
-                const isDark = document.body.classList.toggle('dark-mode');
+                // This toggles the class on the body element
+                document.body.classList.toggle('dark-mode'); 
+                // Then we check if the class is present to save the correct state
+                const isDark = document.body.classList.contains('dark-mode');
                 localStorage.setItem('repCounterTheme', isDark ? 'dark' : 'light');
             }
             
@@ -374,6 +392,7 @@
                 }
             }
 
+            // --- EVENT LISTENERS ---
             repsInput.addEventListener('input', () => {
                 if (!isWorkoutActive) {
                     const reps = parseInt(repsInput.value, 10) || 0;
