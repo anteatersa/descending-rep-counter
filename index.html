@@ -6,17 +6,35 @@
     <title>Rep Counter</title>
     <style>
         :root {
-            --bg-color-light: #f0f0f0;
-            --text-color-light: #333;
-            --primary-color-light: #007bff;
-            --primary-hover-light: #0056b3;
-            --input-bg-light: #fff;
+            --bg-color-light: #f4f4f9;
+            --text-color-light: #2c3e50;
+            --primary-color-light: #3498db;
+            --secondary-color-light: #2ecc71;
+            --border-color-light: #bdc3c7;
+            --panel-bg-light: #ecf0f1;
 
-            --bg-color-dark: #222;
-            --text-color-dark: #eee;
-            --primary-color-dark: #66b3ff;
-            --primary-hover-dark: #3399ff;
-            --input-bg-dark: #333;
+            --bg-color-dark: #2c3e50;
+            --text-color-dark: #ecf0f1;
+            --primary-color-dark: #5dade2;
+            --secondary-color-dark: #27ae60;
+            --border-color-dark: #34495e;
+            --panel-bg-dark: #34495e;
+
+            --bg-color: var(--bg-color-light);
+            --text-color: var(--text-color-light);
+            --primary-color: var(--primary-color-light);
+            --secondary-color: var(--secondary-color-light);
+            --border-color: var(--border-color-light);
+            --panel-bg: var(--panel-bg-light);
+        }
+
+        body.dark-mode {
+            --bg-color: var(--bg-color-dark);
+            --text-color: var(--text-color-dark);
+            --primary-color: var(--primary-color-dark);
+            --secondary-color: var(--secondary-color-dark);
+            --border-color: var(--border-color-dark);
+            --panel-bg: var(--panel-bg-dark);
         }
 
         body {
@@ -26,312 +44,358 @@
             align-items: center;
             height: 100vh;
             margin: 0;
+            background-color: var(--bg-color);
+            color: var(--text-color);
             transition: background-color 0.3s, color 0.3s;
         }
 
-        .light-mode {
-            background-color: var(--bg-color-light);
-            color: var(--text-color-light);
-        }
-
-        .dark-mode {
-            background-color: var(--bg-color-dark);
-            color: var(--text-color-dark);
-        }
-
-        #app {
+        #app-container {
             text-align: center;
-            padding: 2rem;
-            border-radius: 10px;
-            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+            padding: 25px; /* Reduced padding */
+            background-color: var(--bg-color);
+            border-radius: 15px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
             width: 90%;
-            max-width: 400px;
+            max-width: 380px; /* Reduced max-width */
         }
 
-        .light-mode #app {
-            background-color: var(--input-bg-light);
+        h1 { font-size: 1.5em; margin: 0 0 15px; }
+
+        #reps-display {
+            font-size: 7em; /* Reduced font size */
+            font-weight: bold;
+            line-height: 1;
+            margin: 10px 0 15px; /* Reduced margin */
+            color: var(--primary-color);
+            cursor: default;
         }
 
-        .dark-mode #app {
-            background-color: var(--input-bg-dark);
+        #message-area {
+            min-height: 24px; /* Reduced height */
+            font-size: 1.1em; /* Reduced font size */
+            font-weight: bold;
+            color: var(--secondary-color);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 15px;
+        }
+
+        .controls {
+            margin-bottom: 20px;
+        }
+
+        button {
+            font-size: 1em; /* Reduced font size */
+            padding: 12px 20px; /* Reduced padding */
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background-color 0.3s, transform 0.1s;
         }
         
-        h1 {
-            margin-top: 0;
+        button:active { transform: scale(0.98); }
+
+        #next-rep-btn { background-color: var(--secondary-color); color: white; width: 100%; }
+        #next-rep-btn:hover { opacity: 0.9; }
+        
+        #skip-rest-btn {
+            background-color: var(--primary-color);
+            color: white;
+            display: none; /* Hidden by default */
+            width: 100%;
         }
 
-        .inputs {
+        /* Compact settings layout */
+        .settings {
             display: flex;
-            gap: 1rem;
-            margin-bottom: 1.5rem;
+            justify-content: space-around;
+            gap: 15px;
+            margin-bottom: 20px;
         }
-
         .input-group {
             display: flex;
             flex-direction: column;
-            width: 50%;
+            align-items: center;
         }
-
-        label {
-            margin-bottom: 0.5rem;
-            text-align: left;
-        }
+        label { margin-bottom: 5px; font-size: 0.9em; }
 
         input[type="number"] {
-            font-size: 1.5rem;
-            padding: 0.5rem;
-            border-radius: 5px;
-            border: 1px solid #ccc;
-            width: 100%;
-            box-sizing: border-box;
-            transition: background-color 0.3s, color 0.3s, border-color 0.3s;
-        }
-
-        .light-mode input[type="number"] {
-            background-color: var(--input-bg-light);
-            color: var(--text-color-light);
-            border-color: #ccc;
-        }
-
-        .dark-mode input[type="number"] {
-            background-color: var(--input-bg-dark);
-            color: var(--text-color-dark);
-            border-color: #555;
-        }
-
-        #counterDisplay {
-            font-size: 6rem;
-            font-weight: bold;
-            margin: 2rem 0;
-        }
-        
-        #timerDisplay {
-            font-size: 2rem;
-            min-height: 2.5rem;
-        }
-
-        #actionButton {
-            font-size: 1.5rem;
-            padding: 0.75rem 1.5rem;
-            border: none;
-            border-radius: 5px;
-            cursor: pointer;
-            width: 100%;
-            transition: background-color 0.3s;
-        }
-
-        .light-mode #actionButton {
-            background-color: var(--primary-color-light);
-            color: white;
-        }
-        .light-mode #actionButton:hover {
-            background-color: var(--primary-hover-light);
-        }
-
-        .dark-mode #actionButton {
-            background-color: var(--primary-color-dark);
-            color: var(--bg-color-dark);
-        }
-        .dark-mode #actionButton:hover {
-            background-color: var(--primary-hover-dark);
+            font-size: 1.5em; /* Reduced font size */
+            padding: 8px; /* Reduced padding */
+            width: 60px; /* Reduced width */
+            text-align: center;
+            border: 2px solid var(--border-color);
+            border-radius: 8px;
+            background-color: var(--bg-color);
+            color: var(--text-color);
         }
 
         #theme-toggle {
             position: absolute;
-            top: 1rem;
-            right: 1rem;
+            top: 15px;
+            right: 15px;
+            background: none;
+            border: 1px solid var(--border-color);
+            color: var(--text-color);
+            padding: 5px 10px;
+            border-radius: 20px;
             cursor: pointer;
-            font-size: 1.5rem;
+            font-size: 0.8em;
         }
+
+        /* Stats Panel Styles */
+        #stats-panel {
+            padding: 10px 15px; /* Reduced padding */
+            border-radius: 8px;
+            background-color: var(--panel-bg);
+        }
+        #stats-panel h3 { font-size: 1em; margin: 0 0 10px; border-bottom: 1px solid var(--border-color); padding-bottom: 8px; }
+        .stat-item {
+            display: flex;
+            justify-content: space-between;
+            font-size: 1em; /* Reduced font size */
+            padding: 4px 0;
+        }
+        .stat-item span:first-child { font-weight: 500; }
+        .stat-item span:last-child { font-weight: bold; color: var(--primary-color); }
     </style>
 </head>
 <body>
 
-<div id="app">
-    <h1>Rep Counter</h1>
-    <div class="inputs">
-        <div class="input-group">
-            <label for="repInput">Reps</label>
-            <input type="number" id="repInput" min="1" value="10">
+    <button id="theme-toggle">Theme</button>
+
+    <div id="app-container">
+        <h1>Rep Counter</h1>
+
+        <div id="reps-display">0</div>
+        <div id="message-area">Set reps to begin!</div>
+
+        <div class="controls">
+            <button id="next-rep-btn">Start Workout</button>
+            <button id="skip-rest-btn">Skip Rest</button>
         </div>
-        <div class="input-group">
-            <label for="timerInput">Rest (sec)</label>
-            <input type="number" id="timerInput" min="0" value="30">
+
+        <div class="settings">
+            <div class="input-group">
+                <label for="reps-input">Reps</label>
+                <input type="number" id="reps-input" value="10" min="1">
+            </div>
+            <div class="input-group">
+                <label for="timer-input">Rest (sec)</label>
+                <input type="number" id="timer-input" value="30" min="0">
+            </div>
+        </div>
+        
+        <div id="stats-panel">
+            <h3>Session Stats</h3>
+            <div class="stat-item">
+                <span>Total Reps Left:</span>
+                <span id="total-reps-left">0</span>
+            </div>
+            <div class="stat-item">
+                <span>Total Reps Completed:</span>
+                <span id="total-reps-completed">0</span>
+            </div>
         </div>
     </div>
-    
-    <div id="counterDisplay">...</div>
-    <div id="timerDisplay"></div>
 
-    <button id="actionButton">Start</button>
-</div>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const repsDisplay = document.getElementById('reps-display');
+            const repsInput = document.getElementById('reps-input');
+            const timerInput = document.getElementById('timer-input');
+            const nextRepBtn = document.getElementById('next-rep-btn');
+            const skipRestBtn = document.getElementById('skip-rest-btn');
+            const messageArea = document.getElementById('message-area');
+            const themeToggle = document.getElementById('theme-toggle');
+            const totalRepsLeftEl = document.getElementById('total-reps-left');
+            const totalRepsCompletedEl = document.getElementById('total-reps-completed');
 
-<div id="theme-toggle">🌓</div>
-
-<script>
-    document.addEventListener('DOMContentLoaded', () => {
-        // DOM Elements
-        const repInput = document.getElementById('repInput');
-        const timerInput = document.getElementById('timerInput');
-        const counterDisplay = document.getElementById('counterDisplay');
-        const timerDisplay = document.getElementById('timerDisplay');
-        const actionButton = document.getElementById('actionButton');
-        const themeToggle = document.getElementById('theme-toggle');
-
-        // State
-        let totalReps = 0;
-        let currentReps = 0;
-        let restTime = 0;
-        let timerId = null;
-        let isTimerRunning = false;
-        let isSessionActive = false;
-
-        // --- Initialization ---
-        function loadSettings() {
-            const savedReps = localStorage.getItem('repCounterReps');
-            const savedTime = localStorage.getItem('repCounterTime');
-            const savedTheme = localStorage.getItem('repCounterTheme');
+            let totalReps = 0;
+            let currentReps = 0;
+            let restTime = 0;
+            let totalRepsSum = 0;
+            let countdownInterval = null;
+            let isTimerRunning = false;
+            let isWorkoutActive = false;
             
-            if (savedReps) repInput.value = savedReps;
-            if (savedTime) timerInput.value = savedTime;
+            const calculateSumOfSeries = n => n > 0 ? n * (n + 1) / 2 : 0;
 
-            if (savedTheme === 'dark') {
-                document.body.classList.add('dark-mode');
-                document.body.classList.remove('light-mode');
-            } else {
-                document.body.classList.add('light-mode');
-                document.body.classList.remove('dark-mode');
-            }
-            
-            updateDisplay();
-        }
-
-        function saveSettings() {
-            localStorage.setItem('repCounterReps', repInput.value);
-            localStorage.setItem('repCounterTime', timerInput.value);
-        }
-
-        // --- UI Updates ---
-        function updateDisplay() {
-            if (!isSessionActive) {
-                counterDisplay.textContent = repInput.value;
-            } else {
-                counterDisplay.textContent = currentReps;
-            }
-        }
-        
-        function setInputsDisabled(disabled) {
-            repInput.disabled = disabled;
-            timerInput.disabled = disabled;
-        }
-
-        // --- Core Logic ---
-        function startSession() {
-            totalReps = parseInt(repInput.value, 10);
-            currentReps = totalReps;
-            restTime = parseInt(timerInput.value, 10);
-
-            if (isNaN(totalReps) || totalReps <= 0) {
-                alert("Please enter a valid number of reps.");
-                return;
-            }
-            
-            saveSettings();
-            isSessionActive = true;
-            setInputsDisabled(true);
-            updateDisplay();
-            actionButton.textContent = `Next Rep (${currentReps})`;
-        }
-
-        function handleAction() {
-            if (!isSessionActive) {
-                startSession();
-                return;
-            }
-
-            if (isTimerRunning) return; // Don't do anything if timer is already running
-
-            if (currentReps > 1) {
-                startTimer();
-            } else {
-                finishSession();
-            }
-        }
-
-        function startTimer() {
-            if (restTime <= 0) {
-                nextRep();
-                return;
-            }
-            
-            isTimerRunning = true;
-            actionButton.disabled = true;
-            let timeLeft = restTime;
-            timerDisplay.textContent = `Rest: ${timeLeft}s`;
-
-            timerId = setInterval(() => {
-                timeLeft--;
-                timerDisplay.textContent = `Rest: ${timeLeft}s`;
-                if (timeLeft <= 0) {
-                    clearInterval(timerId);
-                    timerId = null;
-                    isTimerRunning = false;
-                    actionButton.disabled = false;
-                    nextRep();
+            function startWorkout() {
+                totalReps = parseInt(repsInput.value, 10);
+                if (isNaN(totalReps) || totalReps <= 0) {
+                    messageArea.textContent = "Set a valid number of reps.";
+                    return;
                 }
-            }, 1000);
-        }
-
-        function nextRep() {
-            currentReps--;
-            updateDisplay();
-            timerDisplay.textContent = '';
-            if (currentReps <= 0) {
-                finishSession();
-            } else {
-                 actionButton.textContent = `Next Rep (${currentReps})`;
+                
+                isWorkoutActive = true;
+                currentReps = totalReps;
+                restTime = parseInt(timerInput.value, 10);
+                totalRepsSum = calculateSumOfSeries(totalReps);
+                
+                saveSettings();
+                updateDisplay();
+                updateStatsPanel();
+                resetToRepState();
             }
-        }
-
-        function finishSession() {
-            isSessionActive = false;
-            setInputsDisabled(false);
-            timerDisplay.textContent = 'Complete!';
-            actionButton.textContent = 'Start New Session';
-            currentReps = 0;
-            updateDisplay(); // Shows the input value again
-        }
-        
-        // --- Theme Toggling ---
-        function toggleTheme() {
-            document.body.classList.toggle('dark-mode');
-            document.body.classList.toggle('light-mode');
             
-            const theme = document.body.classList.contains('dark-mode') ? 'dark' : 'light';
-            localStorage.setItem('repCounterTheme', theme);
-        }
+            function handleRepCompletion() {
+                if (!isWorkoutActive) {
+                    startWorkout();
+                    return;
+                }
 
-        // --- Event Listeners ---
-        actionButton.addEventListener('click', handleAction);
-        
-        document.body.addEventListener('keydown', (e) => {
-            if (e.code === 'Space' && e.target === document.body) {
-                e.preventDefault(); // Prevent scrolling
-                handleAction();
+                if (currentReps <= 1) {
+                    currentReps = 0; // Set to 0 before finishing to get correct final stats
+                    finishWorkout();
+                } else {
+                    currentReps--;
+                    if (restTime > 0) {
+                        startTimer();
+                    } else {
+                        proceedToNextRep();
+                    }
+                }
             }
+
+            function startTimer() {
+                isTimerRunning = true;
+                setTimerState(restTime);
+                countdownInterval = setInterval(() => {
+                    const timeLeft = --messageArea.dataset.time;
+                    messageArea.textContent = `Rest: ${timeLeft}s`;
+                    if (timeLeft <= 0) {
+                        proceedToNextRep();
+                    }
+                }, 1000);
+            }
+            
+            function proceedToNextRep() {
+                clearInterval(countdownInterval);
+                countdownInterval = null;
+                isTimerRunning = false;
+                
+                updateDisplay();
+                updateStatsPanel();
+                resetToRepState();
+            }
+
+            function skipRest() {
+                if (!isTimerRunning) return;
+                proceedToNextRep();
+            }
+
+            function finishWorkout() {
+                isWorkoutActive = false;
+                updateDisplay();
+                updateStatsPanel();
+                messageArea.innerHTML = "<span>Workout Complete! 🎉</span>";
+                nextRepBtn.textContent = "Start New Workout";
+                repsInput.disabled = false;
+            }
+            
+            function updateDisplay() {
+                repsDisplay.textContent = currentReps;
+            }
+
+            function resetToRepState() {
+                messageArea.textContent = `Complete ${currentReps} reps...`;
+                nextRepBtn.textContent = `Finish Set (${currentReps})`;
+                nextRepBtn.style.display = 'block';
+                skipRestBtn.style.display = 'none';
+                repsInput.disabled = true;
+            }
+
+            function setTimerState(timeLeft) {
+                messageArea.dataset.time = timeLeft;
+                messageArea.textContent = `Rest: ${timeLeft}s`;
+                nextRepBtn.style.display = 'none';
+                skipRestBtn.style.display = 'block';
+            }
+            
+            function updateStatsPanel() {
+                let repsLeft, repsCompleted;
+                const startingReps = parseInt(repsInput.value, 10) || 0;
+                const totalPossibleReps = calculateSumOfSeries(startingReps);
+
+                if (isWorkoutActive) {
+                    repsCompleted = totalPossibleReps - calculateSumOfSeries(currentReps);
+                    repsLeft = totalPossibleReps - repsCompleted;
+                } else {
+                    repsLeft = totalPossibleReps;
+                    repsCompleted = 0;
+                }
+                
+                totalRepsLeftEl.textContent = repsLeft;
+                totalRepsCompletedEl.textContent = repsCompleted;
+            }
+            
+            function resetToInitialState() {
+                isWorkoutActive = false;
+                isTimerRunning = false;
+                clearInterval(countdownInterval);
+                
+                repsInput.disabled = false;
+                currentReps = 0;
+                repsDisplay.textContent = repsInput.value;
+                messageArea.textContent = "Set reps to begin!";
+                nextRepBtn.textContent = "Start Workout";
+                
+                updateStatsPanel();
+            }
+
+            function saveSettings() {
+                localStorage.setItem('repCounterSettings', JSON.stringify({
+                    reps: repsInput.value,
+                    time: timerInput.value
+                }));
+            }
+
+            function loadSettings() {
+                const settings = JSON.parse(localStorage.getItem('repCounterSettings'));
+                if (settings) {
+                    repsInput.value = settings.reps || 10;
+                    timerInput.value = settings.time || 30;
+                }
+            }
+
+            function toggleTheme() {
+                const isDark = document.body.classList.toggle('dark-mode');
+                localStorage.setItem('repCounterTheme', isDark ? 'dark' : 'light');
+                themeToggle.textContent = isDark ? 'Light' : 'Dark';
+            }
+            
+            function applySavedTheme() {
+                const savedTheme = localStorage.getItem('repCounterTheme');
+                if (savedTheme === 'dark') {
+                    document.body.classList.add('dark-mode');
+                    themeToggle.textContent = 'Light';
+                } else {
+                    themeToggle.textContent = 'Dark';
+                }
+            }
+
+            repsInput.addEventListener('input', () => {
+                repsDisplay.textContent = repsInput.value;
+                updateStatsPanel();
+                saveSettings();
+            });
+
+            timerInput.addEventListener('change', saveSettings);
+            nextRepBtn.addEventListener('click', handleRepCompletion);
+            skipRestBtn.addEventListener('click', skipRest);
+            document.body.addEventListener('keyup', (e) => {
+                if (e.code === 'Space' && nextRepBtn.style.display !== 'none') {
+                    nextRepBtn.click();
+                }
+            });
+            themeToggle.addEventListener('click', toggleTheme);
+            
+            applySavedTheme();
+            loadSettings();
+            resetToInitialState();
         });
-
-        repInput.addEventListener('change', () => {
-             if (!isSessionActive) updateDisplay();
-             saveSettings();
-        });
-        timerInput.addEventListener('change', saveSettings);
-        themeToggle.addEventListener('click', toggleTheme);
-
-        // Initial Load
-        loadSettings();
-    });
-</script>
-
+    </script>
 </body>
 </html>
