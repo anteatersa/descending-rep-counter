@@ -37,7 +37,6 @@
             --border-color: var(--border-color-dark);
         }
 
-        /* Background Flash Animation */
         @keyframes background-flash {
             0%, 100% { background-color: var(--bg-color); }
             16%, 50%, 83% { background-color: var(--secondary-color); }
@@ -129,6 +128,7 @@
             cursor: pointer;
             transition: background-color 0.3s, transform 0.1s;
             font-weight: bold;
+            width: 100%;
         }
 
         button:active {
@@ -143,8 +143,14 @@
         #skip-rest-btn {
             background-color: var(--primary-color);
             color: var(--bg-color);
-            width: 100%;
             display: none; /* Hidden by default */
+        }
+        
+        #spacebar-hint {
+            display: block;
+            margin-top: 8px;
+            font-size: 0.85em;
+            opacity: 0.6;
         }
         
         #message-area {
@@ -204,6 +210,12 @@
             <span>Set reps to begin!</span>
         </div>
 
+        <div class="controls">
+            <button id="next-rep-btn">Start Workout</button>
+            <button id="skip-rest-btn">Skip Rest</button>
+        </div>
+        <small id="spacebar-hint">or hit spacebar</small>
+
         <div class="settings">
             <div class="input-group">
                 <label for="reps-input">Reps</label>
@@ -214,12 +226,7 @@
                 <input type="number" id="timer-input" value="30" min="0">
             </div>
         </div>
-
-        <div class="controls">
-            <button id="next-rep-btn">Start Workout</button>
-            <button id="skip-rest-btn">Skip Rest</button>
-        </div>
-
+        
         <div id="stats-panel">
             <div class="stat-item">
                 <span>Total Reps Left:</span>
@@ -234,6 +241,7 @@
 
     <script>
         document.addEventListener('DOMContentLoaded', () => {
+            // DOM Elements
             const repsDisplay = document.getElementById('reps-display');
             const repsInput = document.getElementById('reps-input');
             const timerInput = document.getElementById('timer-input');
@@ -243,7 +251,9 @@
             const themeToggle = document.getElementById('theme-toggle');
             const totalRepsLeftEl = document.getElementById('total-reps-left');
             const totalRepsDoneEl = document.getElementById('total-reps-done');
+            const spacebarHint = document.getElementById('spacebar-hint');
 
+            // State
             let totalRepsSum = 0;
             let currentReps = 0;
             let restTime = 0;
@@ -251,32 +261,43 @@
             let isWorkoutActive = false;
             let isTimerRunning = false;
 
+            // Helper function
             const calculateTotalReps = (n) => n > 0 ? n * (n + 1) / 2 : 0;
 
-            function updateStatsPanel(isLive, startReps) {
-                const total = isLive ? totalRepsSum : calculateTotalReps(startReps);
-                const remaining = isLive ? calculateTotalReps(currentReps - 1) : total;
+            // --- Core Logic ---
+
+            function updateStatsPanel() {
+                const startReps = parseInt(repsInput.value, 10) || 0;
+                let total, remaining;
+
+                if (isWorkoutActive) {
+                    total = calculateTotalReps(startReps);
+                    remaining = calculateTotalReps(currentReps);
+                } else {
+                    total = calculateTotalReps(startReps);
+                    remaining = total;
+                }
+                
                 totalRepsLeftEl.textContent = remaining;
                 totalRepsDoneEl.textContent = total - remaining;
             }
 
             function startWorkout() {
-                isWorkoutActive = true;
                 const startReps = parseInt(repsInput.value, 10);
                 restTime = parseInt(timerInput.value, 10);
 
                 if (isNaN(startReps) || startReps <= 0) {
                     messageArea.textContent = "Set valid reps.";
-                    isWorkoutActive = false;
                     return;
                 }
                 
+                isWorkoutActive = true;
                 saveSettings();
                 currentReps = startReps;
                 totalRepsSum = calculateTotalReps(startReps);
                 
                 updateDisplay();
-                updateStatsPanel(true, startReps);
+                updateStatsPanel();
                 resetToRepState();
             }
             
@@ -288,24 +309,23 @@
                 
                 if (isTimerRunning) return;
 
-                if (currentReps > 1) {
+                if (currentReps > 0) {
                     currentReps--;
-                    updateStatsPanel(true, parseInt(repsInput.value, 10));
-                    if (restTime > 0) startTimer();
-                    else proceedToNextRep();
-                } else {
-                    currentReps--;
-                    finishWorkout();
+                    updateStatsPanel();
+                    if (currentReps > 0) {
+                        if (restTime > 0) startTimer();
+                        else proceedToNextRep();
+                    } else {
+                        finishWorkout();
+                    }
                 }
             }
 
             function startTimer() {
                 isTimerRunning = true;
-                let timeLeft = restTime;
-                setTimerState(timeLeft);
-
+                setTimerState(restTime);
                 countdownInterval = setInterval(() => {
-                    timeLeft--;
+                    const timeLeft = --messageArea.dataset.time;
                     messageArea.textContent = `Rest: ${timeLeft}s`;
                     if (timeLeft <= 0) {
                         proceedToNextRep();
@@ -334,14 +354,15 @@
             }
 
             function finishWorkout() {
-                updateStatsPanel(true, parseInt(repsInput.value, 10));
                 updateDisplay();
                 messageArea.innerHTML = "<span>Workout Complete! 🎉</span>";
-                nextRepBtn.textContent = "Start New";
+                nextRepBtn.textContent = "Start New Workout";
                 isWorkoutActive = false;
                 repsInput.disabled = false;
             }
             
+            // --- UI Updates ---
+
             function updateDisplay() {
                 repsDisplay.textContent = currentReps;
             }
@@ -351,14 +372,19 @@
                 nextRepBtn.textContent = `Finish Set`;
                 nextRepBtn.style.display = 'block';
                 skipRestBtn.style.display = 'none';
+                spacebarHint.style.visibility = 'visible';
                 repsInput.disabled = true;
             }
 
             function setTimerState(timeLeft) {
+                messageArea.dataset.time = timeLeft;
                 messageArea.textContent = `Rest: ${timeLeft}s`;
                 nextRepBtn.style.display = 'none';
                 skipRestBtn.style.display = 'block';
+                spacebarHint.style.visibility = 'hidden';
             }
+
+            // --- Settings & Theme ---
 
             function saveSettings() {
                 localStorage.setItem('repCounterSettings', JSON.stringify({
@@ -374,14 +400,11 @@
                 
                 const initialReps = parseInt(repsInput.value, 10);
                 repsDisplay.textContent = initialReps;
-                updateStatsPanel(false, initialReps);
+                updateStatsPanel();
             }
 
-            // --- THEME LOGIC (FIXED) ---
             function toggleTheme() {
-                // This toggles the class on the body element
                 document.body.classList.toggle('dark-mode'); 
-                // Then we check if the class is present to save the correct state
                 const isDark = document.body.classList.contains('dark-mode');
                 localStorage.setItem('repCounterTheme', isDark ? 'dark' : 'light');
             }
@@ -392,12 +415,13 @@
                 }
             }
 
-            // --- EVENT LISTENERS ---
+            // --- Event Listeners ---
+
             repsInput.addEventListener('input', () => {
                 if (!isWorkoutActive) {
                     const reps = parseInt(repsInput.value, 10) || 0;
                     repsDisplay.textContent = reps;
-                    updateStatsPanel(false, reps);
+                    updateStatsPanel();
                 }
             });
 
@@ -415,6 +439,7 @@
                 }
             });
             
+            // Initial Load
             applySavedTheme();
             loadSettings();
         });
